@@ -29,11 +29,32 @@ html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 .block-container { padding-top: 1.5rem; padding-bottom: 3rem; max-width: 1420px; }
 
 /* Consistent dark workspace: no pale text on white cards. */
-.brand { display:flex; gap:12px; align-items:center; margin-bottom:4px; overflow:visible; }
-.brand-mark { flex:0 0 42px; background:#2563eb; color:#ffffff; border-radius:12px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; font-size:22px; }
-.brand > div:last-child { min-width:0; overflow:visible; padding-top:4px; padding-bottom:3px; }
-.brand-title { display:block; overflow:visible; min-height:38px; padding:3px 0 2px; box-sizing:content-box; font-family:'Manrope',sans-serif; font-size:27px; line-height:1.35 !important; font-weight:800; color:#f8fafc !important; letter-spacing:-.8px; }
-.brand-sub { display:block; overflow:visible; line-height:1.45 !important; color:#cbd5e1 !important; font-size:13px; margin-top:1px; }
+.brand {
+  display:flex; gap:13px; align-items:center; margin:0 0 9px 0;
+  padding:7px 0 5px; min-height:56px; overflow:visible;
+}
+.brand-mark {
+  flex:0 0 44px; background:#2563eb; color:#ffffff; border-radius:12px;
+  width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+  font-size:22px; line-height:1; box-sizing:border-box;
+}
+.brand > div:last-child {
+  min-width:0; overflow:visible; padding:0; margin:0;
+  display:flex; flex-direction:column; justify-content:center; gap:3px;
+}
+/* Use a system font for the brand title to avoid remote-font clipping/rendering quirks. */
+.brand-title {
+  display:block; position:relative; overflow:visible; clip-path:none;
+  height:auto !important; min-height:0 !important; max-height:none !important;
+  margin:0 !important; padding:0 1px 2px 0 !important; border:0;
+  box-sizing:border-box; font-family:Inter, 'Segoe UI', Arial, sans-serif !important;
+  font-size:28px; line-height:1.3 !important; font-weight:800;
+  color:#f8fafc !important; letter-spacing:-.45px; white-space:normal;
+}
+.brand-sub {
+  display:block; overflow:visible; line-height:1.45 !important;
+  color:#cbd5e1 !important; font-size:13px; margin:0;
+}
 .eyebrow { color:#93c5fd !important; text-transform:uppercase; letter-spacing:1.4px; font-size:10px; font-weight:700; }
 .section-head { font-family:'Manrope',sans-serif; font-size:20px; font-weight:700; letter-spacing:-.4px; color:#f8fafc !important; }
 .small-muted { color:#cbd5e1 !important; font-size:12px; }
@@ -137,7 +158,7 @@ except Exception as exc:
 history = get_history()
 
 st.markdown("""
-<div class="brand"><div class="brand-mark">₹</div><div><div class="brand-title">AP Lens</div><div class="brand-sub">Invoice intelligence · From PDF to payment decision</div></div></div>
+<div class="brand"><div class="brand-mark">₹</div><div><h1 class="brand-title">AP Lens</h1><div class="brand-sub">Invoice intelligence · From PDF to payment decision</div></div></div>
 """, unsafe_allow_html=True)
 st.markdown("<div class='small-muted'>A transparent AP workflow that extracts invoice data, validates it against procurement records, and explains the next action.</div>", unsafe_allow_html=True)
 st.markdown("\n")
