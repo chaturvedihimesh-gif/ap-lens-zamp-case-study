@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import json
 import time
 from pathlib import Path
@@ -23,29 +24,60 @@ initialize_db()
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root { color-scheme: dark; }
 html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 .block-container { padding-top: 1.5rem; padding-bottom: 3rem; max-width: 1420px; }
+
+/* Consistent dark workspace: no pale text on white cards. */
 .brand { display:flex; gap:12px; align-items:center; margin-bottom:4px; }
-.brand-mark { background:#172554; color:white; border-radius:12px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; font-size:22px; }
-.brand-title { font-family:'Manrope',sans-serif; font-size:27px; font-weight:800; color:#111827; letter-spacing:-.8px; }
-.brand-sub { color:#64748b; font-size:13px; margin-top:1px; }
-.eyebrow { color:#64748b; text-transform:uppercase; letter-spacing:1.4px; font-size:10px; font-weight:700; }
-.section-head { font-family:'Manrope',sans-serif; font-size:20px; font-weight:700; letter-spacing:-.4px; color:#111827; }
-.metric-card { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:14px 16px; }
-.metric-label { color:#64748b; font-size:12px; font-weight:600; }
-.metric-value { color:#111827; font-size:25px; font-weight:800; font-family:'Manrope',sans-serif; margin-top:4px; }
-.metric-note { color:#94a3b8; font-size:11px; margin-top:2px; }
-.result-panel { border:1px solid #e5e7eb; border-radius:14px; padding:18px; background:#fff; }
+.brand-mark { background:#2563eb; color:#ffffff; border-radius:12px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+.brand-title { font-family:'Manrope',sans-serif; font-size:27px; font-weight:800; color:#f8fafc !important; letter-spacing:-.8px; }
+.brand-sub { color:#cbd5e1 !important; font-size:13px; margin-top:1px; }
+.eyebrow { color:#93c5fd !important; text-transform:uppercase; letter-spacing:1.4px; font-size:10px; font-weight:700; }
+.section-head { font-family:'Manrope',sans-serif; font-size:20px; font-weight:700; letter-spacing:-.4px; color:#f8fafc !important; }
+.small-muted { color:#cbd5e1 !important; font-size:12px; }
+
+.metric-card, .detail-metric-card, .result-panel {
+  background:#1e293b !important; border:1px solid #334155 !important;
+  border-radius:14px; color:#f8fafc !important;
+}
+.metric-card { padding:14px 16px; min-height:104px; }
+.metric-label, .detail-metric-label { color:#cbd5e1 !important; font-size:12px; font-weight:600; }
+.metric-value { color:#ffffff !important; font-size:27px; font-weight:800; font-family:'Manrope',sans-serif; margin-top:4px; }
+.metric-note { color:#a8b7ca !important; font-size:11px; margin-top:2px; }
+.detail-metric-card { padding:15px 16px; min-height:112px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; overflow:hidden; }
+.detail-metric-label { text-transform:uppercase; letter-spacing:.8px; font-size:10px; color:#a8b7ca !important; }
+.detail-metric-value { color:#ffffff !important; font-family:'Manrope',sans-serif; font-size:clamp(18px, 1.8vw, 24px); line-height:1.2; font-weight:800; overflow-wrap:anywhere; word-break:normal; font-variant-numeric:tabular-nums; }
+.detail-metric-value.amount { font-size:clamp(17px, 1.65vw, 23px); letter-spacing:-.45px; }
+.detail-metric-value.compact { font-size:clamp(16px, 1.5vw, 21px); }
+.result-panel { padding:18px; min-height:170px; }
+.result-summary { color:#f8fafc !important; font-size:19px; line-height:1.5; font-weight:800; margin-top:12px; }
 .status-pill { display:inline-block; border-radius:999px; padding:5px 10px; font-size:11px; font-weight:800; letter-spacing:.6px; }
-.status-approve { color:#166534; background:#dcfce7; }
-.status-pending { color:#92400e; background:#fef3c7; }
-.status-reject { color:#991b1b; background:#fee2e2; }
-.step { border-left:2px solid #dbeafe; padding:1px 0 12px 14px; margin-left:7px; }
+.status-approve { color:#bbf7d0 !important; background:#14532d !important; }
+.status-pending { color:#fde68a !important; background:#78350f !important; }
+.status-reject { color:#fecaca !important; background:#7f1d1d !important; }
+.step { border-left:2px solid #334155; padding:1px 0 12px 14px; margin-left:7px; color:#f8fafc !important; }
 .step:last-child { border-left-color:transparent; padding-bottom:0; }
-.step-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#2563eb; margin-left:-19px; margin-right:10px; }
-.small-muted { color:#64748b; font-size:12px; }
-div[data-testid="stMetric"] { background:#fff; border:1px solid #e5e7eb; padding:12px 14px; border-radius:12px; }
-[data-testid="stFileUploader"] { border:1px dashed #94a3b8; border-radius:12px; padding:8px; background:#f8fafc; }
+.step-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#60a5fa; margin-left:-19px; margin-right:10px; }
+
+/* Streamlit-native widgets and uploaders */
+div[data-testid="stMetric"] { background:#1e293b !important; border:1px solid #334155 !important; padding:12px 14px; border-radius:12px; }
+div[data-testid="stMetric"] label, div[data-testid="stMetric"] [data-testid="stMetricLabel"], div[data-testid="stMetric"] [data-testid="stMetricValue"] { color:#f8fafc !important; }
+div[data-testid="stMetric"] [data-testid="stMetricValue"] { font-size:clamp(17px, 1.7vw, 24px) !important; overflow-wrap:anywhere !important; }
+[data-testid="stFileUploader"] { border:1px dashed #64748b !important; border-radius:12px; padding:8px; background:#1e293b !important; color:#f8fafc !important; }
+[data-testid="stFileUploader"] label, [data-testid="stFileUploader"] p, [data-testid="stFileUploader"] span { color:#e2e8f0 !important; }
+[data-testid="stFileUploaderDropzone"] { background:#1e293b !important; border-color:#64748b !important; }
+[data-testid="stFileUploaderDropzone"] button { color:#f8fafc !important; border-color:#475569 !important; }
+[data-testid="stDataFrame"], [data-testid="stTable"] { border:1px solid #334155; border-radius:10px; overflow:hidden; }
+.stTabs [data-baseweb="tab-list"] { gap:8px; }
+.stTabs [data-baseweb="tab"] { color:#cbd5e1 !important; }
+.stTabs [aria-selected="true"] { color:#93c5fd !important; }
+
+@media (max-width: 700px) {
+  .brand-title { font-size:23px; }
+  .detail-metric-card { min-height:100px; padding:12px; }
+  .detail-metric-value.amount { font-size:17px; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -219,15 +251,50 @@ with tab_process:
         status_class = {"APPROVE": "status-approve", "PENDING": "status-pending", "REJECT": "status-reject"}[result["status"]]
         r1, r2 = st.columns([0.28, 0.72], gap="large")
         with r1:
-            st.markdown(f"<div class='result-panel'><div class='status-pill {status_class}'>{result['status']}</div><div style='font-size:19px;font-weight:800;margin-top:12px'>{result['summary']}</div><div class='small-muted' style='margin-top:12px'>Recorded run #{result.get('run_id','—')}</div></div>", unsafe_allow_html=True)
+            summary_html = html.escape(str(result.get("summary") or "Decision recorded"))
+            status_html = html.escape(str(result.get("status") or "UNKNOWN"))
+            run_html = html.escape(str(result.get("run_id", "—")))
+            st.markdown(
+                f"<div class='result-panel'><div class='status-pill {status_class}'>{status_html}</div>"
+                f"<div class='result-summary'>{summary_html}</div>"
+                f"<div class='small-muted' style='margin-top:12px'>Recorded run #{run_html}</div></div>",
+                unsafe_allow_html=True,
+            )
         with r2:
             data = result["extracted"]
-            a, b, c = st.columns(3)
-            a.metric("Invoice total", f"{data.get('currency','')} {data['total']:,.2f}" if data.get("total") is not None else "Not found")
-            b.metric("Invoice number", data.get("invoice_number") or "Not found")
-            c.metric("PO reference", data.get("po_number") or "Not found")
+            a, b, c = st.columns(3, gap="small")
+            if data.get("total") is not None:
+                currency_text = html.escape(str(data.get("currency") or ""))
+                amount_text = f"{float(data['total']):,.2f}"
+                total_html = f"{currency_text} {amount_text}".strip()
+            else:
+                total_html = "Not found"
+            invoice_no_html = html.escape(str(data.get("invoice_number") or "Not found"))
+            po_no_html = html.escape(str(data.get("po_number") or "Not found"))
+            a.markdown(
+                f"<div class='detail-metric-card'><div class='detail-metric-label'>Invoice total</div>"
+                f"<div class='detail-metric-value amount'>{total_html}</div></div>",
+                unsafe_allow_html=True,
+            )
+            b.markdown(
+                f"<div class='detail-metric-card'><div class='detail-metric-label'>Invoice number</div>"
+                f"<div class='detail-metric-value compact'>{invoice_no_html}</div></div>",
+                unsafe_allow_html=True,
+            )
+            c.markdown(
+                f"<div class='detail-metric-card'><div class='detail-metric-label'>PO reference</div>"
+                f"<div class='detail-metric-value'>{po_no_html}</div></div>",
+                unsafe_allow_html=True,
+            )
             if result.get("matched_po"):
-                st.caption(f"Matched supplier: **{result['matched_po'].get('vendor')}** · PO amount: **{result['po_amount']:,.2f}** · Previously approved: **{result['paid_to_date']:,.2f}**")
+                matched_vendor = html.escape(str(result['matched_po'].get('vendor') or ''))
+                currency_label = html.escape(str(data.get('currency') or ''))
+                st.markdown(
+                    f"<div class='small-muted' style='margin-top:12px'>Matched supplier: <b>{matched_vendor}</b>"
+                    f" · PO amount: <b>{currency_label} {result['po_amount']:,.2f}</b>"
+                    f" · Previously approved: <b>{currency_label} {result['paid_to_date']:,.2f}</b></div>",
+                    unsafe_allow_html=True,
+                )
         st.markdown("**Control-by-control audit trail**")
         checks_df = pd.DataFrame(result["checks"])
         st.dataframe(checks_df, use_container_width=True, hide_index=True)
