@@ -29,10 +29,11 @@ html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 .block-container { padding-top: 1.5rem; padding-bottom: 3rem; max-width: 1420px; }
 
 /* Consistent dark workspace: no pale text on white cards. */
-.brand { display:flex; gap:12px; align-items:center; margin-bottom:4px; }
-.brand-mark { background:#2563eb; color:#ffffff; border-radius:12px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; font-size:22px; }
-.brand-title { font-family:'Manrope',sans-serif; font-size:27px; font-weight:800; color:#f8fafc !important; letter-spacing:-.8px; }
-.brand-sub { color:#cbd5e1 !important; font-size:13px; margin-top:1px; }
+.brand { display:flex; gap:12px; align-items:center; margin-bottom:4px; overflow:visible; }
+.brand-mark { flex:0 0 42px; background:#2563eb; color:#ffffff; border-radius:12px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+.brand > div:last-child { min-width:0; overflow:visible; padding-top:4px; padding-bottom:3px; }
+.brand-title { display:block; overflow:visible; min-height:38px; padding:3px 0 2px; box-sizing:content-box; font-family:'Manrope',sans-serif; font-size:27px; line-height:1.35 !important; font-weight:800; color:#f8fafc !important; letter-spacing:-.8px; }
+.brand-sub { display:block; overflow:visible; line-height:1.45 !important; color:#cbd5e1 !important; font-size:13px; margin-top:1px; }
 .eyebrow { color:#93c5fd !important; text-transform:uppercase; letter-spacing:1.4px; font-size:10px; font-weight:700; }
 .section-head { font-family:'Manrope',sans-serif; font-size:20px; font-weight:700; letter-spacing:-.4px; color:#f8fafc !important; }
 .small-muted { color:#cbd5e1 !important; font-size:12px; }
@@ -142,7 +143,8 @@ st.markdown("<div class='small-muted'>A transparent AP workflow that extracts in
 st.markdown("\n")
 
 # Dashboard metrics. Keep placeholders so a completed run updates the KPIs immediately.
-metric_slots = st.columns(4)
+# Stable placeholders let a completed run update the same four KPI cards.
+metric_slots = [column.empty() for column in st.columns(4)]
 
 def render_kpis():
     current_history = get_history()
