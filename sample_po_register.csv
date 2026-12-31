@@ -1,0 +1,5 @@
+po_number,vendor,po_amount,currency,vendor_status,po_status,description
+PO-1001,Apex Office Supplies Pvt Ltd,118000,INR,APPROVED,OPEN,Office supplies and consumables
+PO-1002,BlueSky Consulting Pvt Ltd,236000,INR,APPROVED,OPEN,Implementation consulting services
+PO-1003,Metro IT Services Pvt Ltd,100000,INR,APPROVED,OPEN,IT support and managed services
+PO-1004,Northstar Logistics Pvt Ltd,50000,INR,APPROVED,CLOSED,Freight and delivery services
